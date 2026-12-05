@@ -11,6 +11,9 @@ import { AttributesModule } from './attributes/attributes.module.js';
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
+      // NODE_ENV=test → .env.test, then .env for anything not set there.
+      // Real environment variables always win over both files.
+      envFilePath: [...(process.env.NODE_ENV ? [`.env.${process.env.NODE_ENV}`] : []), '.env'],
     }),
     // PostgreSQL connection
     TypeOrmModule.forRootAsync({

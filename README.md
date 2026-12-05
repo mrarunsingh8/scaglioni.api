@@ -55,6 +55,9 @@ $ npm run test:e2e
 
 # test coverage
 $ npm run test:cov
+
+# create an empty database called scaglioni_test first
+DB_DATABASE=scaglioni_test npm run test:e2e
 ```
 
 ## Deployment
