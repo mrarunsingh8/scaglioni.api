@@ -1,8 +1,10 @@
-import { IsNotEmpty, IsString, MaxLength } from "class-validator";
+import { ApiProperty } from '@nestjs/swagger';
+import { IsNotEmpty, IsString, MaxLength } from 'class-validator';
 
 export class CreateGroupDto {
-    @IsString()
-    @IsNotEmpty()
-    @MaxLength(150)
-    title: string;
+  @ApiProperty({ example: 'Shoes' })
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(150)
+  title: string;
 }

@@ -9,6 +9,8 @@ import { AdminProfileModule } from "./modules/admin-profile/admin-profile.module
 import { CustomerAuthModule } from "./modules/customer-auth/customer-auth.module.js";
 import { DealersModule } from "./modules/dealers/dealers.module.js";
 import { GroupModule } from "./modules/group/group.module.js";
+import { ProductsModule } from './products/products.module.js';
+import { AttributesModule } from './attributes/attributes.module.js';
 
 @Module({
   imports: [
@@ -39,6 +41,8 @@ import { GroupModule } from "./modules/group/group.module.js";
     CustomerAuthModule,
     DealersModule,
     GroupModule,
+    AttributesModule,
+    ProductsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

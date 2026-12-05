@@ -5,7 +5,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { Group } from './entities/group.entity.js';
 
 @Module({
-  imports: [ TypeOrmModule.forFeature([Group])],
+  imports: [TypeOrmModule.forFeature([Group])],
   controllers: [GroupController],
   providers: [GroupService],
 })
