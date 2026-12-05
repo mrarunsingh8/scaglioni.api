@@ -1,4 +1,8 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { CreateGroupDto } from './dto/create-group.dto.js';
 import { UpdateGroupDto } from './dto/update-group.dto.js';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -7,9 +11,12 @@ import { Group } from './entities/group.entity.js';
 
 @Injectable()
 export class GroupService {
-  constructor(@InjectRepository(Group) private readonly groupRepository: Repository<Group>) {}
+  constructor(
+    @InjectRepository(Group)
+    private readonly groupRepository: Repository<Group>,
+  ) {}
 
-  async create(createGroupDto: CreateGroupDto): Promise<Group>  {
+  async create(createGroupDto: CreateGroupDto): Promise<Group> {
     const existingGroup = await this.groupRepository.findOne({
       where: { title: createGroupDto.title },
     });

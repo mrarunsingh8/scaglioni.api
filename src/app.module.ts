@@ -4,6 +4,8 @@ import { AppService } from './app.service.js';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { GroupModule } from './group/group.module.js';
+import { ProductsModule } from './products/products.module.js';
+import { AttributesModule } from './attributes/attributes.module.js';
 
 @Module({
   imports: [
@@ -30,6 +32,8 @@ import { GroupModule } from './group/group.module.js';
       }),
     }),
     GroupModule,
+    AttributesModule,
+    ProductsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
