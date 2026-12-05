@@ -1,20 +1,50 @@
-import { NestFactory } from '@nestjs/core';
-import { AppModule } from './app.module.js';
-import { ValidationPipe, VersioningType } from '@nestjs/common';
+import { ValidationPipe, VersioningType } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
+import { NestFactory } from "@nestjs/core";
+import { AllExceptionsFilter } from "./common/filters/all-exceptions.filter.js";
+import { ResponseInterceptor } from "./common/interceptors/response.interceptor.js";
+import { AppModule } from "./app.module.js";
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+  const configService = app.get(ConfigService);
+
+  const allowedOrigins = configService
+    .get<string>("CORS_ORIGIN")
+    ?.split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+
+  app.enableCors({
+    origin: allowedOrigins?.length ? allowedOrigins : true,
+    credentials: true,
+  });
+
+  app.setGlobalPrefix("api");
   app.enableVersioning({
     type: VersioningType.URI,
+    defaultVersion: "1",
   });
+
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
       transform: true,
       forbidNonWhitelisted: true,
+      transformOptions: {
+        enableImplicitConversion: true,
+      },
     }),
   );
 
-  await app.listen(process.env.PORT ?? 3000);
+  app.useGlobalInterceptors(new ResponseInterceptor());
+  app.useGlobalFilters(new AllExceptionsFilter());
+
+  app.enableShutdownHooks();
+
+  const port = Number(configService.get<string>("PORT", "3001"));
+  await app.listen(port);
+  console.log(`API ready at http://localhost:${port}/api/v1`);
 }
-await bootstrap();
+
+void bootstrap();
