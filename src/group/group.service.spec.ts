@@ -1,8 +1,8 @@
 import { ConflictException, NotFoundException } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
-import { GroupService } from "./group.service.js";
-import { Group } from "./entities/group.entity.js";
+import { GroupService } from "../modules/group/group.service.js";
+import { Group } from "../modules/group/entities/group.entity.js";
 import {
   createMockRepository,
   type MockRepository,

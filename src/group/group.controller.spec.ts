@@ -1,8 +1,8 @@
 import type { INestApplication } from "@nestjs/common";
 import request from "supertest";
 import { vi } from "vitest";
-import { GroupController } from "./group.controller.js";
-import { GroupService } from "./group.service.js";
+import { GroupController } from "../modules/group/group.controller.js"; 
+import { GroupService } from "../modules/group/group.service.js"; 
 import { createHttpApp } from "../../test/utils/http.js";
 
 describe("GroupController (HTTP)", () => {

@@ -5,7 +5,7 @@ import {
   AttributeDisplayTypeEnum,
 } from "../../src/attributes/enums/attribute.enums.js";
 import { StatusEnum } from "../../src/common/enums/StatusEnum.js";
-import { Group } from "../../src/group/entities/group.entity.js";
+import { Group } from "../../src/modules/group/entities/group.entity.js"; 
 import { Product } from "../../src/products/entities/product.entity.js";
 import { ProductVariant } from "../../src/products/entities/product-variant.entity.js";
 import {

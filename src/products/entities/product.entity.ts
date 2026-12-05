@@ -14,7 +14,7 @@ import {
   UpdateDateColumn,
 } from "typeorm";
 import { StatusEnum } from "../../common/enums/StatusEnum.js";
-import { Group } from "../../group/entities/group.entity.js";
+import { Group } from "../../modules/group/entities/group.entity.js"; 
 import { AttributeValue } from "../../attributes/entities/attribute-value.entity.js";
 import { ProductVariant } from "./product-variant.entity.js";
 import {
