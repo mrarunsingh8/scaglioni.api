@@ -9,8 +9,10 @@ import { AdminProfileModule } from "./modules/admin-profile/admin-profile.module
 import { CustomerAuthModule } from "./modules/customer-auth/customer-auth.module.js";
 import { DealersModule } from "./modules/dealers/dealers.module.js";
 import { GroupModule } from "./modules/group/group.module.js";
-import { ProductsModule } from './products/products.module.js';
-import { AttributesModule } from './attributes/attributes.module.js';
+import { ColorsModule } from './modules/colors/colors.module.js';
+import { SizesModule } from './modules/sizes/sizes.module.js';
+import { MaterialsModule } from './modules/materials/materials.module.js';
+import { ProductsModule } from './modules/products/products.module.js';
 
 @Module({
   imports: [
@@ -41,8 +43,10 @@ import { AttributesModule } from './attributes/attributes.module.js';
     CustomerAuthModule,
     DealersModule,
     GroupModule,
-    AttributesModule,
-    ProductsModule,
+    ColorsModule,
+    SizesModule,
+    MaterialsModule,
+    ProductsModule
   ],
   controllers: [AppController],
   providers: [AppService],
