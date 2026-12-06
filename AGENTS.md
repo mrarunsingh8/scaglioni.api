@@ -245,6 +245,24 @@ POST  /api/v1/admin/dealers/:id/approve      JWT
 POST  /api/v1/admin/dealers/:id/reject       JWT
 POST  /api/v1/dealer/applications            public
 POST  /api/v1/dealer/auth/login              public
+GET   /api/v1/admin/products                 JWT, ?page&limit&search&groupId&gender&visibility&publicationStatus
+GET   /api/v1/admin/products/:id             JWT
+POST  /api/v1/admin/products                 JWT
+PATCH /api/v1/admin/products/:id             JWT
+DELETE /api/v1/admin/products/:id            JWT, 204
+GET   /api/v1/admin/products/:id/images                  JWT, ordered by sortOrder
+POST  /api/v1/admin/products/:id/images                  JWT, first image becomes featured
+PATCH /api/v1/admin/products/:id/images/sort             JWT, { imageIds: [...] } (all ids)
+PATCH /api/v1/admin/products/:id/images/:imageId         JWT
+POST  /api/v1/admin/products/:id/images/:imageId/featured JWT
+DELETE /api/v1/admin/products/:id/images/:imageId        JWT, 204
+GET   /api/v1/admin/products/:id/colors                  JWT
+POST  /api/v1/admin/products/:id/colors                  JWT, { colorId }
+DELETE /api/v1/admin/products/:id/colors/:colorId        JWT, 204
+GET   /api/v1/admin/products/:id/sizes                   JWT
+POST  /api/v1/admin/products/:id/sizes                   JWT, { sizeId, stock }
+PATCH /api/v1/admin/products/:id/sizes/:sizeId           JWT, { stock }
+DELETE /api/v1/admin/products/:id/sizes/:sizeId          JWT, 204
 ```
 
 Login returns either a session (`requiresTwoFactor: false`) or a short-lived
