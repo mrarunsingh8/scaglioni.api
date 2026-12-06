@@ -12,12 +12,13 @@ export interface TwoFactorChallengePayload {
   type: "2fa";
 }
 
-export interface CustomerJwtPayload {
+export interface DealerJwtPayload {
   sub: number;
   email: string;
-  type: "customer";
+  type: "dealer";
 }
 
 export interface AuthenticatedRequest extends Request {
   admin?: AdminJwtPayload;
+  dealer?: DealerJwtPayload;
 }

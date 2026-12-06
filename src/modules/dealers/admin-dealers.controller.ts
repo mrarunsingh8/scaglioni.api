@@ -45,4 +45,16 @@ export class AdminDealersController {
   reject(@Param("id", ParseIntPipe) id: number): Promise<Dealer> {
     return this.dealersService.reject(id);
   }
+
+  @Post(":id/block")
+  @HttpCode(HttpStatus.OK)
+  block(@Param("id", ParseIntPipe) id: number): Promise<Dealer> {
+    return this.dealersService.block(id);
+  }
+
+  @Post(":id/unblock")
+  @HttpCode(HttpStatus.OK)
+  unblock(@Param("id", ParseIntPipe) id: number): Promise<Dealer> {
+    return this.dealersService.unblock(id);
+  }
 }

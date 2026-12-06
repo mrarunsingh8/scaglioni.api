@@ -1,6 +1,7 @@
 import { Injectable, Logger, OnApplicationBootstrap } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { InjectRepository } from "@nestjs/typeorm";
+import { hash } from "bcryptjs";
 import { Repository } from "typeorm";
 import { Dealer, type DealerStatus } from "./entities/dealer.entity.js";
 
@@ -139,15 +140,21 @@ export class DealersSeedService implements OnApplicationBootstrap {
       return;
     }
 
+    const approvedPasswordHash = await hash("dealer12345", 12);
+
     const dealers = SEED_DEALERS.map((seed) =>
       this.dealersRepository.create({
         ...seed,
         reviewedAt: seed.status === "pending" ? null : new Date(),
-        customerId: null,
+        emailVerified: seed.status === "approved",
+        passwordHash:
+          seed.status === "approved" ? approvedPasswordHash : null,
       }),
     );
 
     await this.dealersRepository.save(dealers);
-    this.logger.log(`Seeded ${dealers.length} dealer applications.`);
+    this.logger.log(
+      `Seeded ${dealers.length} dealer applications. Approved dealers can sign in with the seed password.`,
+    );
   }
 }

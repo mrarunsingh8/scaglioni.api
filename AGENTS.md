@@ -4,8 +4,8 @@ Source of truth for the Scaglioni Calzature backend. Read this before adding
 modules, routes, entities, migrations, or dependencies.
 
 This service powers the **B2B storefront** and the **admin panel**. Implemented:
-**admin login, 2FA, admin profile, dealer applications, dealer approval, and
-customer login**.
+**admin login, 2FA, admin profile, dealer applications, dealer approval, dealer
+login, dealer profile and dealer addresses**.
 
 ---
 
@@ -15,13 +15,15 @@ customer login**.
   TOTP two-factor authentication.
 - Admin profile: read, update, change password.
 - Dealer applications: public submission, admin listing, approve/reject.
-  Approving a dealer creates a customer account and returns a one-time
-  temporary password.
-- Customer (approved dealer) login.
+  Approving a dealer stores login credentials on the dealer row and returns a
+  one-time temporary password.
+- Dealer login, profile update and address book.
+- Website settings: brand/contact details, homepage copy and CTA buttons.
+- Website banners: image uploads, active flag and ordering.
 - Future admin domains: products, collections, orders, suppliers, production,
   invoices, dashboard stats.
-- Public storefront APIs are limited to dealer applications and dealer login
-  for now.
+- Public storefront APIs are limited to dealer applications and dealer auth for
+  now.
 
 Do not add endpoints that were not requested. Build small, complete slices.
 
@@ -142,6 +144,17 @@ src/
 │   │   ├── customer-auth.controller.ts
 │   │   ├── customer-auth.module.ts
 │   │   └── customer-auth.service.ts
+│   ├── settings/
+│   │   ├── dto/
+│   │   │   ├── update-website-settings.dto.ts
+│   │   │   └── update-banner.dto.ts
+│   │   ├── entities/
+│   │   │   ├── website-setting.entity.ts
+│   │   │   └── website-banner.entity.ts
+│   │   ├── admin-settings.controller.ts
+│   │   ├── public-content.controller.ts
+│   │   ├── settings.module.ts
+│   │   └── settings.service.ts
 │   └── group/               # existing scaffold; keep as an example only
 └── ...
 test/
@@ -243,19 +256,40 @@ GET   /api/v1/admin/dealers                  JWT, optional ?status=pending|appro
 GET   /api/v1/admin/dealers/:id              JWT
 POST  /api/v1/admin/dealers/:id/approve      JWT
 POST  /api/v1/admin/dealers/:id/reject       JWT
+POST  /api/v1/admin/dealers/:id/block        JWT
+POST  /api/v1/admin/dealers/:id/unblock      JWT
 POST  /api/v1/dealer/applications            public
 POST  /api/v1/dealer/auth/login              public
+GET   /api/v1/dealer/profile                 dealer JWT
+PATCH /api/v1/dealer/profile                 dealer JWT
+GET   /api/v1/dealer/addresses               dealer JWT
+POST  /api/v1/dealer/addresses               dealer JWT
+PATCH /api/v1/dealer/addresses/:id           dealer JWT
+DELETE /api/v1/dealer/addresses/:id          dealer JWT
+GET   /api/v1/admin/settings/website          JWT
+PATCH /api/v1/admin/settings/website          JWT
+GET   /api/v1/admin/settings/banners          JWT
+POST  /api/v1/admin/settings/banners          JWT, multipart image
+PATCH /api/v1/admin/settings/banners/:id      JWT
+DELETE /api/v1/admin/settings/banners/:id     JWT
+GET   /api/v1/content                         public read model
 ```
+
+Banner uploads accept `image` as multipart field, JPG/PNG/WEBP up to 5 MB,
+and are served from `/uploads/banners/...`. The public content endpoint returns
+the settings singleton plus active banners.
 
 Login returns either a session (`requiresTwoFactor: false`) or a short-lived
 `challengeToken` (`requiresTwoFactor: true`).
 
 Dealer status values are exactly `pending`, `approved`, `rejected`. Approving a
-dealer creates a `customers` row with a bcrypt-hashed temporary password and
-returns that plain password **once** in the response. The dashboard must show it
-to the admin immediately; never log it.
+dealer stores a bcrypt-hashed temporary password and `email_verified = true` on
+the dealer and returns that plain password **once** in the response. The
+dashboard must show it to the admin immediately; never log it.
 
-Customer login returns a JWT with `type: "customer"`.
+Dealer login returns a JWT with `type: "dealer"`. Blocked or non-approved
+dealers cannot sign in. The dealer profile and address book are scoped to the
+authenticated dealer.
 
 ### Pagination and filtering (for future list endpoints)
 
@@ -401,7 +435,8 @@ SEED_DEALERS=true
 
 When enabled and the `dealers` table is empty, the API seeds eight Indian dealer
 applications across `pending`, `approved` and `rejected` so the dashboard can be
-tested without submitting the public form.
+tested without submitting the public form. Approved seed dealers use the
+password `dealer12345` for development login.
 
 ---
 

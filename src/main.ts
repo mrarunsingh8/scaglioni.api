@@ -2,13 +2,20 @@ import { ValidationPipe, VersioningType } from "@nestjs/common";
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { ConfigService } from "@nestjs/config";
 import { NestFactory } from "@nestjs/core";
+import type { NestExpressApplication } from "@nestjs/platform-express";
+import { mkdirSync } from "node:fs";
+import { join } from "node:path";
 import { AllExceptionsFilter } from "./common/filters/all-exceptions.filter.js";
 import { ResponseInterceptor } from "./common/interceptors/response.interceptor.js";
 import { AppModule } from "./app.module.js";
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
   const configService = app.get(ConfigService);
+
+  const uploadsDirectory = join(process.cwd(), "uploads");
+  mkdirSync(join(uploadsDirectory, "banners"), { recursive: true });
+  app.useStaticAssets(uploadsDirectory, { prefix: "/uploads/" });
 
   const allowedOrigins = configService
     .get<string>("CORS_ORIGIN")

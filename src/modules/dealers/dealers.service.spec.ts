@@ -1,6 +1,5 @@
 import { BadRequestException, ConflictException } from "@nestjs/common";
-import type { DataSource, Repository } from "typeorm";
-import { Customer } from "../customers/entities/customer.entity.js";
+import type { Repository } from "typeorm";
 import { DealersService } from "./dealers.service.js";
 import { Dealer } from "./entities/dealer.entity.js";
 
@@ -16,8 +15,10 @@ function makeDealer(overrides: Partial<Dealer> = {}): Dealer {
     billingAddress: "Via Torino 18, Milano",
     shopDescription: "Family-run boutique in Milan.",
     status: "pending",
+    isBlocked: false,
+    emailVerified: false,
+    passwordHash: null,
     reviewedAt: null,
-    customerId: null,
     createdAt: new Date("2026-12-02T10:00:00.000Z"),
     updatedAt: new Date("2026-12-02T10:00:00.000Z"),
     ...overrides,
@@ -30,12 +31,6 @@ describe("DealersService", () => {
     create: ReturnType<typeof vi.fn>;
     save: ReturnType<typeof vi.fn>;
   };
-  let customersRepository: {
-    findOne: ReturnType<typeof vi.fn>;
-    create: ReturnType<typeof vi.fn>;
-    save: ReturnType<typeof vi.fn>;
-  };
-  let dataSource: { transaction: ReturnType<typeof vi.fn> };
   let service: DealersService;
 
   beforeEach(() => {
@@ -44,27 +39,9 @@ describe("DealersService", () => {
       create: vi.fn((value) => ({ ...value })),
       save: vi.fn(async (value) => value),
     };
-    customersRepository = {
-      findOne: vi.fn(),
-      create: vi.fn((value) => ({ ...value })),
-      save: vi.fn(async (value) => ({ ...value, id: 9 })),
-    };
-
-    const manager = {
-      getRepository: vi.fn((entity: unknown) =>
-        entity === Customer ? customersRepository : dealersRepository,
-      ),
-    };
-
-    dataSource = {
-      transaction: vi.fn(async (callback: (manager: unknown) => unknown) =>
-        callback(manager),
-      ),
-    };
 
     service = new DealersService(
       dealersRepository as unknown as Repository<Dealer>,
-      dataSource as unknown as DataSource,
     );
   });
 
@@ -103,22 +80,16 @@ describe("DealersService", () => {
     ).rejects.toBeInstanceOf(ConflictException);
   });
 
-  it("approves a pending dealer and creates a customer", async () => {
+  it("approves a pending dealer and creates login credentials", async () => {
     dealersRepository.findOne.mockResolvedValue(makeDealer());
-    customersRepository.findOne.mockResolvedValue(null);
 
     const result = await service.approve(1);
 
     expect(result.dealer.status).toBe("approved");
-    expect(result.dealer.customerId).toBe(9);
-    expect(result.customer).toEqual({
-      id: 9,
-      name: "Calzature Bellini",
-      email: "marco@calzaturebellini.it",
-      emailVerified: true,
-    });
+    expect(result.dealer.emailVerified).toBe(true);
+    expect(result.dealer.passwordHash).toBeTruthy();
     expect(result.temporaryPassword).toHaveLength(12);
-    expect(customersRepository.save).toHaveBeenCalled();
+    expect(dealersRepository.save).toHaveBeenCalled();
   });
 
   it("rejects a non-pending dealer", async () => {
@@ -139,5 +110,35 @@ describe("DealersService", () => {
     expect(result.status).toBe("rejected");
     expect(result.reviewedAt).toBeInstanceOf(Date);
     expect(dealersRepository.save).toHaveBeenCalled();
+  });
+
+  it("blocks and unblocks an approved dealer", async () => {
+    dealersRepository.findOne.mockResolvedValue(
+      makeDealer({ status: "approved", emailVerified: true }),
+    );
+
+    const blocked = await service.block(1);
+
+    expect(blocked.isBlocked).toBe(true);
+
+    dealersRepository.findOne.mockResolvedValue(
+      makeDealer({
+        status: "approved",
+        emailVerified: true,
+        isBlocked: true,
+      }),
+    );
+
+    const unblocked = await service.unblock(1);
+
+    expect(unblocked.isBlocked).toBe(false);
+  });
+
+  it("rejects blocking a pending dealer", async () => {
+    dealersRepository.findOne.mockResolvedValue(makeDealer());
+
+    await expect(service.block(1)).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
   });
 });

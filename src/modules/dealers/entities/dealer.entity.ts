@@ -76,18 +76,41 @@ export class Dealer {
   status: DealerStatus;
 
   @Column({
+    name: "password_hash",
+    type: "varchar",
+    length: 255,
+    nullable: true,
+    select: false,
+  })
+  passwordHash: string | null;
+
+  @Column({
+    name: "email_verified",
+    type: "boolean",
+    default: false,
+  })
+  emailVerified: boolean;
+
+  @Column({
+    name: "is_active",
+    type: "boolean",
+    default: true,
+  })
+  isActive: boolean;
+
+  @Column({
+    name: "is_blocked",
+    type: "boolean",
+    default: false,
+  })
+  isBlocked: boolean;
+
+  @Column({
     name: "reviewed_at",
     type: "timestamptz",
     nullable: true,
   })
   reviewedAt: Date | null;
-
-  @Column({
-    name: "customer_id",
-    type: "int",
-    nullable: true,
-  })
-  customerId: number | null;
 
   @CreateDateColumn({
     name: "created_at",

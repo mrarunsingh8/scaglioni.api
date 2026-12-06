@@ -6,7 +6,7 @@ import {
   MinLength,
 } from "class-validator";
 
-export class LoginCustomerDto {
+export class LoginDealerDto {
   @Transform(({ value }) =>
     typeof value === "string" ? value.trim().toLowerCase() : value,
   )

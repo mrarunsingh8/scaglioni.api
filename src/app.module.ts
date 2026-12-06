@@ -6,9 +6,11 @@ import { AppService } from "./app.service.js";
 import { validateEnv } from "./config/env.validation.js";
 import { AdminAuthModule } from "./modules/admin-auth/admin-auth.module.js";
 import { AdminProfileModule } from "./modules/admin-profile/admin-profile.module.js";
-import { CustomerAuthModule } from "./modules/customer-auth/customer-auth.module.js";
+import { DealerAccountModule } from "./modules/dealer-account/dealer-account.module.js";
+import { DealerAuthModule } from "./modules/dealer-auth/dealer-auth.module.js";
 import { DealersModule } from "./modules/dealers/dealers.module.js";
 import { GroupModule } from "./modules/group/group.module.js";
+import { SettingsModule } from "./modules/settings/settings.module.js";
 import { ProductsModule } from './products/products.module.js';
 import { AttributesModule } from './attributes/attributes.module.js';
 
@@ -38,8 +40,10 @@ import { AttributesModule } from './attributes/attributes.module.js';
     }),
     AdminAuthModule,
     AdminProfileModule,
-    CustomerAuthModule,
+    DealerAuthModule,
+    DealerAccountModule,
     DealersModule,
+    SettingsModule,
     GroupModule,
     AttributesModule,
     ProductsModule,

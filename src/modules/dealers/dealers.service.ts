@@ -7,27 +7,13 @@ import {
 import { InjectRepository } from "@nestjs/typeorm";
 import { hash } from "bcryptjs";
 import { randomBytes } from "node:crypto";
-import {
-  DataSource,
-  ILike,
-  Repository,
-  type FindOptionsWhere,
-} from "typeorm";
-import { Customer } from "../customers/entities/customer.entity.js";
+import { ILike, Repository, type FindOptionsWhere } from "typeorm";
 import { CreateDealerApplicationDto } from "./dto/create-dealer-application.dto.js";
 import { ListDealersQueryDto } from "./dto/list-dealers-query.dto.js";
 import { Dealer } from "./entities/dealer.entity.js";
 
-export interface DealerCustomerSummary {
-  id: number;
-  name: string;
-  email: string;
-  emailVerified: boolean;
-}
-
 export interface ApproveDealerResult {
   dealer: Dealer;
-  customer: DealerCustomerSummary;
   temporaryPassword: string;
 }
 
@@ -45,7 +31,6 @@ export class DealersService {
   constructor(
     @InjectRepository(Dealer)
     private readonly dealersRepository: Repository<Dealer>,
-    private readonly dataSource: DataSource,
   ) {}
 
   async createApplication(dto: CreateDealerApplicationDto): Promise<Dealer> {
@@ -73,8 +58,10 @@ export class DealersService {
       billingAddress: dto.billingAddress.trim(),
       shopDescription: dto.shopDescription?.trim() || null,
       status: "pending",
+      isBlocked: false,
+      emailVerified: false,
+      passwordHash: null,
       reviewedAt: null,
-      customerId: null,
     });
 
     return this.dealersRepository.save(dealer);
@@ -133,46 +120,24 @@ export class DealersService {
     }
 
     const temporaryPassword = randomBytes(9).toString("base64url");
-    const passwordHash = await hash(temporaryPassword, 12);
 
-    return this.dataSource.transaction(async (manager) => {
-      const dealersRepository = manager.getRepository(Dealer);
-      const customersRepository = manager.getRepository(Customer);
+    dealer.status = "approved";
+    dealer.isBlocked = false;
+    dealer.emailVerified = true;
+    dealer.passwordHash = await hash(temporaryPassword, 12);
+    dealer.reviewedAt = new Date();
 
-      const existingCustomer = await customersRepository.findOne({
-        where: { email: dealer.email },
-      });
+    const savedDealer = await this.dealersRepository.save(dealer);
 
-      if (existingCustomer) {
-        throw new ConflictException(
-          "A customer with this email already exists",
-        );
-      }
+    return { dealer: savedDealer, temporaryPassword };
+  }
 
-      const customer = customersRepository.create({
-        name: dealer.companyName,
-        email: dealer.email,
-        passwordHash,
-        emailVerified: true,
-      });
-      const savedCustomer = await customersRepository.save(customer);
+  async block(id: number): Promise<Dealer> {
+    return this.setBlocked(id, true);
+  }
 
-      dealer.status = "approved";
-      dealer.reviewedAt = new Date();
-      dealer.customerId = savedCustomer.id;
-      await dealersRepository.save(dealer);
-
-      return {
-        dealer,
-        customer: {
-          id: savedCustomer.id,
-          name: savedCustomer.name,
-          email: savedCustomer.email,
-          emailVerified: savedCustomer.emailVerified,
-        },
-        temporaryPassword,
-      };
-    });
+  async unblock(id: number): Promise<Dealer> {
+    return this.setBlocked(id, false);
   }
 
   async reject(id: number): Promise<Dealer> {
@@ -187,6 +152,19 @@ export class DealersService {
     dealer.status = "rejected";
     dealer.reviewedAt = new Date();
 
+    return this.dealersRepository.save(dealer);
+  }
+
+  private async setBlocked(id: number, isBlocked: boolean): Promise<Dealer> {
+    const dealer = await this.findOne(id);
+
+    if (dealer.status !== "approved") {
+      throw new BadRequestException(
+        "Only approved dealers can be blocked or unblocked",
+      );
+    }
+
+    dealer.isBlocked = isBlocked;
     return this.dealersRepository.save(dealer);
   }
 }
